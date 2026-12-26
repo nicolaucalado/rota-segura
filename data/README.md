@@ -28,12 +28,12 @@ checks every byte against the SHA-256 values pinned in `common.py`.
 `raw/` contains exactly these files; each ZIP contains a single CSV in Latin-1
 encoding separated by semicolons.
 
-## Download links and a source-page quirk
+## Download links
 
-The landing page links to Google Drive file IDs. At review time the row labelled
-2025 pointed to the 2024 file, while the actual 2025 CSV was linked from the 2026
-row. The IDs used by `common.py` are the ones that serve the files whose hashes
-appear above:
+The landing page links to Google Drive file IDs. On 26 December 2026 the rows
+labelled 2023, 2024 and 2025 under "Acidentes (Agrupados por ocorrência)" linked
+to the following IDs, the same ones used by `common.py` and serving the files
+whose hashes appear above:
 
 | Year | Google Drive file ID |
 | --- | --- |

@@ -6,7 +6,48 @@ Rota Segura is a decision-support service for road-safety teams. Given the condi
 
 > **Resumo em português.** O Rota Segura estima a probabilidade de um acidente **já registrado** em rodovia federal evoluir para vítima fatal usando apenas informações conhecidas antes do desfecho (estado, rodovia, mês, dia da semana, hora, fase do dia, clima, tipo de pista, traçado, uso do solo e sentido). O objetivo é apoiar a triagem de ocorrências e a priorização de trechos, não prever onde acidentes vão acontecer nem atribuir causalidade. Os dados são os microdados abertos de acidentes da PRF (2023–2025). O modelo final é um XGBoost com explicabilidade TreeSHAP; no teste de 2025, apresenta ROC-AUC 0,708, PR-AUC 0,167 e, no limiar de 0,12 (cerca de 15% da fila), precisão de 17,7% e recall de 35,2% para acidentes fatais. A interface é bilíngue (PT/EN), há API FastAPI, Docker e Kubernetes local (kind). O notebook, os scripts e os testes são reprodutíveis a partir do repositório.
 
-**Status:** v0.1.0. Public cloud URL: not published; deployment is verified locally with Docker and a kind Kubernetes cluster, with commands, complete logs and screenshots in sections 5, 6 and 8. The pages of the PRF portal and the data were fact-checked on **26 December 2026**.
+**Status:** v0.1.0. Public repository: <https://github.com/nicolaucalado/rota-segura>. Public cloud URL: not published; deployment is verified locally with Docker and a kind Kubernetes cluster, with commands, complete logs and screenshots in sections 5, 6 and 8. The pages of the PRF portal and the data were fact-checked on **26 December 2026**.
+
+---
+
+## Como abrir o site no navegador (guia rápido em português)
+
+**O GitHub guarda o código; ele não executa o site.** Ao abrir este repositório no GitHub você vê a documentação, não o Rota Segura. O site é uma aplicação FastAPI e precisa rodar na sua máquina (ou em um servidor). Para testar localmente, escolha uma das opções abaixo.
+
+### Opção 1 — Python + uv (recomendada, sem Docker)
+
+Você precisa de Python 3.13 e [uv](https://docs.astral.sh/uv/). Não precisa de Docker nem de Kubernetes. Se `uv` não estiver instalado, rode `pip install uv`.
+
+1. Baixe o repositório (**Code → Download ZIP**) ou clone com `git clone https://github.com/nicolaucalado/rota-segura.git` e abra a pasta no terminal.
+2. Instale as dependências e inicie o servidor:
+
+   ```powershell
+   uv sync
+   uv run uvicorn app:app --host 127.0.0.1 --port 9696
+   ```
+
+3. Abra no navegador: **<http://127.0.0.1:9696/>**
+4. Para parar o servidor, pressione `Ctrl+C` no terminal.
+
+No Windows, se o `uv sync` reclamar de hardlink (comum em pastas do OneDrive), rode antes `$env:UV_LINK_MODE = "copy"` no PowerShell. No macOS ou Linux, use `export UV_LINK_MODE=copy`.
+
+### Opção 2 — Docker (opcional)
+
+O Docker Desktop não mostra nenhum container do Rota Segura só porque você abriu o repositório: o projeto traz o `Dockerfile`, mas **não publica uma imagem pronta no Docker Hub**. Uma imagem só aparece depois do `docker build`; um container só existe depois do `docker run`.
+
+1. Na pasta do projeto, crie a imagem e inicie o container:
+
+   ```powershell
+   docker build -t rota-segura:v0.1.0 .
+   docker run --rm --name rota-segura -p 9697:9696 rota-segura:v0.1.0
+   ```
+
+2. Abra no navegador: **<http://localhost:9697/>**
+3. O container aparece no Docker Desktop com o nome `rota-segura`. Para parar, pressione `Ctrl+C` no terminal (ou rode `docker stop rota-segura` em outro terminal).
+
+O primeiro número da opção `-p 9697:9696` é a porta do seu navegador; o segundo é a porta interna do container. Se a 9697 estiver ocupada, use outra, por exemplo `-p 9698:9696`, e abra `http://localhost:9698/`. A primeira construção da imagem pode levar alguns minutos; as seguintes usam cache.
+
+> **English quick start:** clone the repository, run `uv sync` and `uv run uvicorn app:app --host 127.0.0.1 --port 9696`, then open <http://127.0.0.1:9696/>. Docker is optional (section 5); the image is not published to Docker Hub and must be built locally.
 
 ---
 
@@ -40,7 +81,7 @@ Road crashes on Brazilian federal highways are recorded one by one by the PRF. E
 
 - Landing page: <https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf>
 - License: the PRF data page states that the data are open and free to use, reuse and redistribute, "sem restrição de licenças, patentes ou mecanismos de controle". The portal's own pages carry CC BY-ND 3.0 for site content; the data are separately declared open. This project is independent and is not endorsed by the PRF.
-- Snapshot: 2023, 2024 and 2025 ZIPs are committed under `data/raw/` (~10.9 MB) and pinned by SHA-256 in `common.py`. If a file is removed, `common.ensure_data()` downloads it and verifies the hash. `data/README.md` lists checksums, download IDs, the schema and an official-page link quirk (the 2025 occurrence row points to the 2024 file; the real 2025 file is linked under the 2026 row).
+- Snapshot: 2023, 2024 and 2025 ZIPs are committed under `data/raw/` (~10.9 MB) and pinned by SHA-256 in `common.py`. If a file is removed, `common.ensure_data()` downloads it and verifies the hash. `data/README.md` lists checksums, the Google Drive file IDs linked by the PRF page for the 2023–2025 occurrence files (checked on 26 December 2026), the schema and cleaning notes.
 
 **Cleaning and split.** Each raw file is a semicolon-separated, Latin-1 CSV with 30 columns. Cleaning keeps the label and the 11 ex-ante fields, normalises the highway number (`br`), maps `uso_solo` (`Sim` → `Urbano`, `Não` → `Rural`), groups the composite trace into eight categories, derives `mes` and `hora`, and drops the single row per year with a missing label.
 
@@ -178,18 +219,20 @@ Validation rules: canonical Portuguese category values from `/ui/options` (e.g. 
 
 ## 5. Docker
 
-Run `uv run python train.py` first: the image copies `model.bin` and `model_metadata.json`.
+The image is not published to Docker Hub. `docker build` creates a local image; `docker run` creates and starts a container, which then appears in Docker Desktop. If the local Python server is already using port 9696, keep the host port 9697 as shown.
+
+The image copies the committed `model.bin` and `model_metadata.json`. If you retrain, run `uv run python train.py` before building so the image picks up the new artifacts.
 
 ```bash
 docker build -t rota-segura:v0.1.0 .
-docker run --rm -p 9697:9696 rota-segura:v0.1.0
+docker run --rm --name rota-segura -p 9697:9696 rota-segura:v0.1.0
 ```
 
 Open <http://localhost:9697/> and run the tests against that port:
 
 ```bash
-python scripts/test_service.py --url http://localhost:9697
-python scripts/test_ui.py http://localhost:9697
+uv run python scripts/test_service.py --url http://localhost:9697
+uv run python scripts/test_ui.py http://localhost:9697
 ```
 
 The image is based on `python:3.13-slim-bookworm`, installs only the serving dependencies from `uv.lock` (`uv sync --locked --no-dev`), runs as a non-root user (uid 10001) and starts `uvicorn app:app` on port 9696. `.dockerignore` keeps the notebook, data, tests, images and virtual environment out of the build context.
@@ -216,8 +259,8 @@ kubectl get pods,svc -l app=rota-segura
 
 kubectl port-forward svc/rota-segura 8080:80
 # in another terminal
-python scripts/test_service.py --url http://localhost:8080
-python scripts/test_ui.py http://localhost:8080
+uv run python scripts/test_service.py --url http://localhost:8080
+uv run python scripts/test_ui.py http://localhost:8080
 ```
 
 The Deployment runs 2 replicas with CPU/memory requests and limits, readiness and liveness probes on `/health`, a non-root security context with all capabilities dropped, and `allowPrivilegeEscalation: false`. The Service exposes port 80 inside the cluster and forwards to port 9696 on the pods. Delete the cluster with `kind delete cluster --name rota-segura`.
@@ -355,7 +398,7 @@ Next steps that would add real value: join exposure and road-inventory data (tra
 - **Protocol:** fixed seed (42), temporal split, selection on 2024 only, refit on 2023 + 2024, 2025 scored once. The notebook repeats the production fit and fails loudly if its 2025 metrics or segment top-1 disagree with `model_metadata.json`.
 - **Consistency checks:** `tests/test_common.py`, `tests/test_api.py` (16 tests), `scripts/test_service.py`, `scripts/test_ui.py` and `scripts/check_ui_browser.py`. The notebook also asserts in code that its SHAP importance equals `train.global_importance` to 1e-9, and fails loudly if its 2025 metrics, row counts, threshold or top segment disagree with `model_metadata.json` (all checks passed in the committed execution).
 - **Known non-determinism:** a clean re-run of `train.py` into a temporary output directory on 26 December 2026 reproduced the same metrics, metadata and `model.bin` SHA-256 (`806c27b6…`). The artifact is deterministic for the pinned lock and this machine, but a different library version or CPU can change floating-point details. Always compare `model_metadata.json` and restart the service after retraining.
-- **Data source quirk documented:** `data/README.md` explains the PRF landing-page link mismatch for 2025 and the exact file IDs used, so a reviewer can verify the snapshot even if the page changes.
+- **Source links documented:** `data/README.md` records the PRF landing page, the exact Google Drive file IDs linked by its 2023–2025 occurrence rows on 26 December 2026 and the SHA-256 pins, so a reviewer can verify the snapshot even if the page changes.
 
 ### Capstone 2 checklist
 
