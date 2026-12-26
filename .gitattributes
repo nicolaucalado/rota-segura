@@ -1,0 +1,6 @@
+# Keep text files in LF so shell scripts, YAML and notebooks behave the same on Windows and Linux.
+* text=auto eol=lf
+
+*.bin binary
+*.png binary
+*.zip binary

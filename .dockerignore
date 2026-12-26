@@ -1,0 +1,18 @@
+# Everything the image does not need. The image only gets the serving code,
+# the locked dependency files, the static assets and the trained artifacts.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.git/
+.github/
+.gitignore
+.dockerignore
+data/
+images/
+k8s/
+scripts/
+tests/
+notebook.ipynb
+README.md

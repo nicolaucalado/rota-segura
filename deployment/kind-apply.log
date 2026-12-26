@@ -1,0 +1,14 @@
+PS C:\dev\rota-segura> kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml
+deployment.apps/rota-segura created
+service/rota-segura created
+PS C:\dev\rota-segura> kubectl rollout status deployment/rota-segura
+Waiting for deployment "rota-segura" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "rota-segura" rollout to finish: 1 of 2 updated replicas are available...
+deployment "rota-segura" successfully rolled out
+PS C:\dev\rota-segura> kubectl get pods,svc -l app=rota-segura -o wide
+NAME                               READY   STATUS    RESTARTS   AGE   IP           NODE                        NOMINATED NODE   READINESS GATES
+pod/rota-segura-86867d84c7-22wx8   1/1     Running   0          8s    10.244.0.6   rota-segura-control-plane   <none>           <none>
+pod/rota-segura-86867d84c7-4ghz4   1/1     Running   0          8s    10.244.0.5   rota-segura-control-plane   <none>           <none>
+
+NAME                  TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/rota-segura   ClusterIP   10.96.3.105   <none>        80/TCP    8s    app=rota-segura

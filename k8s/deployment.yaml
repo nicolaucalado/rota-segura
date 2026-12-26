@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rota-segura
+  labels:
+    app: rota-segura
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rota-segura
+  template:
+    metadata:
+      labels:
+        app: rota-segura
+    spec:
+      containers:
+        - name: rota-segura
+          image: rota-segura:v0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9696
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "768Mi"
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 9696
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 9696
+            initialDelaySeconds: 15
+            periodSeconds: 20

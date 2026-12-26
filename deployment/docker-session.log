@@ -1,0 +1,63 @@
+PS C:\dev\rota-segura> docker run --rm -d --name rota-segura-demo -p 9697:9696 rota-segura:v0.1.0
+c730ea664576689e113b18453d0097234f013061f22f50914b6cf83c18ba9404
+PS C:\dev\rota-segura> docker ps --filter name=rota-segura-demo --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+NAMES              IMAGE                STATUS              PORTS
+rota-segura-demo   rota-segura:v0.1.0   Up About a minute   0.0.0.0:9697->9696/tcp, [::]:9697->9696/tcp
+PS C:\dev\rota-segura> docker exec rota-segura-demo id
+uid=10001 gid=10001 groups=10001
+PS C:\dev\rota-segura> curl.exe -s http://localhost:9697/health
+{"status":"ok","model":"xgboost","model_sha256":"806c27b6aa6c4526817cb4a3192acb448b11a585281aac81579541db59906fdf","threshold":0.12}
+PS C:\dev\rota-segura> uv run python scripts\test_service.py --url http://localhost:9697
+Testing http://localhost:9697
+  PASS  GET / serves the Rota Segura page
+  PASS  GET /health is ok
+  PASS  health exposes model and checksum
+  PASS  GET /ui/options lists 27 states
+  PASS  options include phase-by-hour and examples
+  PASS  POST /predict returns a probability
+  PASS  high-risk example is flagged as priority
+  PASS  low-risk example is not flagged
+  PASS  high-risk example scores above low-risk example
+  PASS  POST /explain returns all 11 grouped factors
+  PASS  SHAP contributions add up to the predicted probability
+  PASS  top local factor is road type for the dawn example
+  PASS  unknown category returns HTTP 422
+  PASS  explain works for a non-priority record
+All service checks passed.
+PS C:\dev\rota-segura> uv run python scripts\test_ui.py http://localhost:9697
+Testing http://localhost:9697
+  PASS  GET / returns HTML
+  PASS  page is Portuguese with the simulator form
+  PASS  language toggle and assets are wired
+  PASS  GET /static/styles.css is served (28,099 bytes)
+  PASS  GET /static/i18n.js is served (31,894 bytes)
+  PASS  GET /static/app.js is served (35,655 bytes)
+  PASS  GET /ui/options exposes the 11 ex-ante features
+  PASS  27 states are offered
+  PASS  shared threshold is 0.12
+  PASS  four risk bands
+  PASS  24 phase-by-hour values and 4 examples
+  PASS  all 4 examples use valid canonical options
+  PASS  GET /health is ok
+  PASS  health exposes the model checksum
+  PASS  POST /predict returns a probability
+  PASS  dawn/single/rural example is high priority
+  PASS  day/dual/urban example is low risk
+  PASS  risk ordering holds
+  PASS  POST /explain returns 11 grouped factors
+  PASS  SHAP contributions add up to the probability
+  PASS  road type is the top factor for the dawn example
+  PASS  base-rate comparison is consistent
+  PASS  unknown category returns 422
+  PASS  post-outcome field in the payload returns 422
+  PASS  GET /ui/insights exposes 40 priority segments
+  PASS  row counts add up to 213,494
+  PASS  insights lists the excluded post-outcome fields
+  PASS  test ROC-AUC matches the trained model
+  PASS  GET /docs serves the OpenAPI UI
+All UI checks passed.
+PS C:\dev\rota-segura> docker logs rota-segura-demo
+INFO:     172.17.0.1:36392 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36404 - "GET / HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36420 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36434 - "GET /ui/options HTTP/1.1" 200 OK

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: rota-segura
+  labels:
+    app: rota-segura
+spec:
+  type: ClusterIP
+  selector:
+    app: rota-segura
+  ports:
+    - name: http
+      port: 80
+      targetPort: 9696

@@ -1,0 +1,76 @@
+PS C:\dev\rota-segura> kubectl config use-context kind-rota-segura
+Switched to context "kind-rota-segura".
+PS C:\dev\rota-segura> kind load docker-image rota-segura:v0.1.0 --name rota-segura
+Image: "rota-segura:v0.1.0" with ID "sha256:5066c6195f4a8f3c99fc923b6226bd43eda5c8111c0d442da9353fdcd35f02e3" not yet present on node "rota-segura-control-plane", loading...
+PS C:\dev\rota-segura> kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml
+deployment.apps/rota-segura created
+service/rota-segura created
+PS C:\dev\rota-segura> kubectl rollout status deployment/rota-segura
+Waiting for deployment "rota-segura" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "rota-segura" rollout to finish: 1 of 2 updated replicas are available...
+deployment "rota-segura" successfully rolled out
+PS C:\dev\rota-segura> kubectl get pods,svc -l app=rota-segura
+NAME                               READY   STATUS    RESTARTS   AGE
+pod/rota-segura-86867d84c7-22wx8   1/1     Running   0          76s
+pod/rota-segura-86867d84c7-4ghz4   1/1     Running   0          76s
+
+NAME                  TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
+service/rota-segura   ClusterIP   10.96.3.105   <none>        80/TCP    76s
+PS C:\dev\rota-segura> kubectl port-forward svc/rota-segura 8080:80
+Forwarding from 127.0.0.1:8080 -> 9696
+Forwarding from [::1]:8080 -> 9696
+PS C:\dev\rota-segura> curl.exe -s http://localhost:8080/health
+{"status":"ok","model":"xgboost","model_sha256":"806c27b6aa6c4526817cb4a3192acb448b11a585281aac81579541db59906fdf","threshold":0.12}
+PS C:\dev\rota-segura> uv run python scripts\test_service.py --url http://localhost:8080
+Testing http://localhost:8080
+  PASS  GET / serves the Rota Segura page
+  PASS  GET /health is ok
+  PASS  health exposes model and checksum
+  PASS  GET /ui/options lists 27 states
+  PASS  options include phase-by-hour and examples
+  PASS  POST /predict returns a probability
+  PASS  high-risk example is flagged as priority
+  PASS  low-risk example is not flagged
+  PASS  high-risk example scores above low-risk example
+  PASS  POST /explain returns all 11 grouped factors
+  PASS  SHAP contributions add up to the predicted probability
+  PASS  top local factor is road type for the dawn example
+  PASS  unknown category returns HTTP 422
+  PASS  explain works for a non-priority record
+All service checks passed.
+PS C:\dev\rota-segura> uv run python scripts\test_ui.py http://localhost:8080
+Testing http://localhost:8080
+  PASS  GET / returns HTML
+  PASS  page is Portuguese with the simulator form
+  PASS  language toggle and assets are wired
+  PASS  GET /static/styles.css is served (28,099 bytes)
+  PASS  GET /static/i18n.js is served (31,894 bytes)
+  PASS  GET /static/app.js is served (35,655 bytes)
+  PASS  GET /ui/options exposes the 11 ex-ante features
+  PASS  27 states are offered
+  PASS  shared threshold is 0.12
+  PASS  four risk bands
+  PASS  24 phase-by-hour values and 4 examples
+  PASS  all 4 examples use valid canonical options
+  PASS  GET /health is ok
+  PASS  health exposes the model checksum
+  PASS  POST /predict returns a probability
+  PASS  dawn/single/rural example is high priority
+  PASS  day/dual/urban example is low risk
+  PASS  risk ordering holds
+  PASS  POST /explain returns 11 grouped factors
+  PASS  SHAP contributions add up to the probability
+  PASS  road type is the top factor for the dawn example
+  PASS  base-rate comparison is consistent
+  PASS  unknown category returns 422
+  PASS  post-outcome field in the payload returns 422
+  PASS  GET /ui/insights exposes 40 priority segments
+  PASS  row counts add up to 213,494
+  PASS  insights lists the excluded post-outcome fields
+  PASS  test ROC-AUC matches the trained model
+  PASS  GET /docs serves the OpenAPI UI
+All UI checks passed.
+PS C:\dev\rota-segura> kubectl get pods -l app=rota-segura
+NAME                           READY   STATUS    RESTARTS   AGE
+rota-segura-86867d84c7-22wx8   1/1     Running   0          76s
+rota-segura-86867d84c7-4ghz4   1/1     Running   0          76s

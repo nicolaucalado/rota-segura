@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Rota Segura: apoio à decisão para priorizar segurança em rodovias federais brasileiras a partir dos dados abertos da PRF.">
+  <meta name="theme-color" content="#0b3b55">
+  <title>Rota Segura — Prioridade em rodovias federais</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b55'/%3E%3Cpath d='M24 54 39 10h7L31 54z' fill='%23f2b705'/%3E%3Cpath d='M28 47h3M34 35h3M40 23h3M46 12h2' stroke='%230b3b55' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo" data-i18n="a11y.skip">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Rota Segura">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="34" height="34" focusable="false">
+            <rect x="2" y="2" width="44" height="44" rx="11" fill="#f2b705"/>
+            <path d="M18 39 30 9h5L23 39z" fill="#0b3b55"/>
+            <path d="M23 33h3M27 24h3M31 15h3" stroke="#f2b705" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">Rota Segura</span>
+          <span class="brand-tagline" data-i18n="brand.tagline">Prioridade em rodovias federais</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Navegação principal" data-i18n-aria-label="nav.aria">
+        <a href="#analisar" data-i18n="nav.analysis">Simulador</a>
+        <a href="#prioridades" data-i18n="nav.priorities">Prioridades</a>
+        <a href="#panorama" data-i18n="nav.panorama">Panorama</a>
+        <a href="#modelo" data-i18n="nav.model">Modelo</a>
+      </nav>
+
+      <div class="lang-switch" role="group" aria-label="Idioma / Language" data-i18n-aria-label="lang.aria">
+        <button type="button" id="lang-pt" data-lang="pt" aria-pressed="true">PT</button>
+        <button type="button" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow" data-i18n="hero.eyebrow">Apoio à decisão · dados abertos da PRF</p>
+          <h1 id="hero-title">Rota Segura</h1>
+          <p class="hero-lead" data-i18n="hero.lead">Estime a probabilidade de um acidente em rodovia federal evoluir para vítima fatal usando apenas o contexto anterior ao desfecho — e use isso para priorizar onde atuar.</p>
+          <ul class="hero-stats" aria-label="Indicadores principais" data-i18n-aria-label="hero.stats_aria">
+            <li class="hero-stat">
+              <strong id="hero-stat-rows">—</strong>
+              <span data-i18n="hero.stat1_label">acidentes registrados pela PRF (2023–2025)</span>
+            </li>
+            <li class="hero-stat">
+              <strong id="hero-stat-recall">—</strong>
+              <span data-i18n="hero.stat2_label">dos acidentes fatais de 2025 ficam no top 15% de risco do modelo</span>
+            </li>
+            <li class="hero-stat">
+              <strong id="hero-stat-threshold">—</strong>
+              <span data-i18n="hero.stat3_label">limiar de prioridade (cerca de 15% dos casos)</span>
+            </li>
+          </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 320 240" role="presentation" focusable="false">
+            <rect x="4" y="4" width="312" height="232" rx="22" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.26)"/>
+            <path d="M-10 196C70 150 94 108 176 118s106 6 154-48" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="54"/>
+            <path d="M-10 196C70 150 94 108 176 118s106 6 154-48" fill="none" stroke="#173e57" stroke-width="34"/>
+            <path d="M-10 196C70 150 94 108 176 118s106 6 154-48" fill="none" stroke="#f2b705" stroke-width="3" stroke-dasharray="14 14" stroke-linecap="round"/>
+            <circle cx="176" cy="118" r="13" fill="#f2b705"/>
+            <circle cx="176" cy="118" r="6" fill="#0b3b55"/>
+            <g transform="translate(214 172)">
+              <rect width="78" height="46" rx="12" fill="#ffffff"/>
+              <text x="12" y="20" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#516174">RISCO</text>
+              <text x="12" y="36" font-family="system-ui, sans-serif" font-size="15" font-weight="800" fill="#b42318">ALTO</text>
+            </g>
+            <g transform="translate(38 52)">
+              <rect width="100" height="38" rx="11" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.25)"/>
+              <text x="12" y="17" font-family="system-ui, sans-serif" font-size="9" font-weight="600" fill="#d7e7ee">PISTA SIMPLES</text>
+              <text x="12" y="30" font-family="system-ui, sans-serif" font-size="9" font-weight="600" fill="#d7e7ee">AMANHECER · RURAL</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-wrap">
+      <!-- ===================== SIMULATOR ===================== -->
+      <section id="analisar" class="section" aria-labelledby="analysis-title">
+        <div class="section-heading">
+          <p class="kicker" data-i18n="analysis.kicker">01 · Simulador</p>
+          <h2 id="analysis-title" data-i18n="analysis.title">Simule um cenário</h2>
+          <p data-i18n="analysis.intro">Escolha as condições de um acidente já registrado. O modelo devolve a probabilidade estimada de o desfecho ser fatal e mostra o peso de cada característica nessa estimativa.</p>
+        </div>
+
+        <div class="workspace">
+          <article class="card form-card">
+            <div class="card-head">
+              <h3 data-i18n="form.title">Contexto do acidente</h3>
+              <p class="muted" data-i18n="form.hint">Todos os campos são conhecidos antes do desfecho.</p>
+            </div>
+
+            <div class="examples-block">
+              <p class="mini-title" data-i18n="examples.title">Comece por um exemplo</p>
+              <div id="examples" class="example-chips" role="group" aria-label="Exemplos de cenário" data-i18n-aria-label="examples.aria"></div>
+            </div>
+
+            <form id="scenario-form" novalidate>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="field-uf" data-i18n="form.uf">Estado (UF)</label>
+                  <select id="field-uf" name="uf" required></select>
+                </div>
+                <div class="field">
+                  <label for="field-br" data-i18n="form.br">Rodovia federal (BR)</label>
+                  <select id="field-br" name="br" required></select>
+                </div>
+                <div class="field">
+                  <label for="field-mes" data-i18n="form.mes">Mês</label>
+                  <select id="field-mes" name="mes" required></select>
+                </div>
+                <div class="field">
+                  <label for="field-dia_semana" data-i18n="form.dia_semana">Dia da semana</label>
+                  <select id="field-dia_semana" name="dia_semana" required></select>
+                </div>
+                <div class="field">
+                  <label for="field-hora" data-i18n="form.hora">Horário</label>
+                  <select id="field-hora" name="hora" required></select>
+                </div>
+                <div class="field">
+                  <label for="field-fase_dia" data-i18n="form.fase_dia">Fase do dia</label>
+                  <select id="field-fase_dia" name="fase_dia" required aria-describedby="fase-hint"></select>
+                  <p id="fase-hint" class="field-hint" data-i18n="form.fase_dia_hint">Sugerida pelo horário; ajuste se necessário.</p>
+                </div>
+                <div class="field">
+                  <label for="field-condicao_metereologica" data-i18n="form.condicao_metereologica">Condição do tempo</label>
+                  <select id="field-condicao_metereologica" name="condicao_metereologica" required></select>
+                </div>
+                <div class="field">
+                  <label for="field-tipo_pista" data-i18n="form.tipo_pista">Tipo de pista</label>
+                  <select id="field-tipo_pista" name="tipo_pista" required></select>
+                </div>
+                <div class="field">
+                  <label for="field-tracado" data-i18n="form.tracado">Traçado da via</label>
+                  <select id="field-tracado" name="tracado" required></select>
+                </div>
+                <div class="field">
+                  <label for="field-uso_solo" data-i18n="form.uso_solo">Uso do solo</label>
+                  <select id="field-uso_solo" name="uso_solo" required></select>
+                </div>
+                <div class="field">
+                  <label for="field-sentido_via" data-i18n="form.sentido_via">Sentido da via</label>
+                  <select id="field-sentido_via" name="sentido_via" required></select>
+                </div>
+              </div>
+
+              <p id="form-error" class="form-error" role="alert" hidden></p>
+              <div class="form-actions">
+                <button type="submit" id="calculate-btn" class="btn btn-primary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" focusable="false"><path d="M4 19V5m0 14h16M7 15l4-5 4 3 5-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span id="calculate-label" data-i18n="form.submit">Calcular probabilidade</span>
+                </button>
+                <p id="form-status" class="form-status" role="status"></p>
+              </div>
+            </form>
+
+            <div class="callout callout-info">
+              <span class="callout-icon" aria-hidden="true">i</span>
+              <p data-i18n="form.callout">O resultado é condicional a um acidente já registrado. O modelo não prevê se um acidente vai acontecer, não mede risco individual e não mostra relações de causa.</p>
+            </div>
+          </article>
+
+          <article class="card result-card" id="result-card" aria-labelledby="result-title">
+            <div class="card-head result-head">
+              <h3 id="result-title" data-i18n="result.title">Resultado estimado</h3>
+              <span id="result-version" class="pill" data-version>v0.1.0</span>
+            </div>
+            <div id="result-content" class="result-content" aria-live="off"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================== PRIORITIES ===================== -->
+      <section id="prioridades" class="section" aria-labelledby="priorities-title">
+        <div class="section-heading">
+          <p class="kicker" data-i18n="priorities.kicker">02 · Prioridades</p>
+          <h2 id="priorities-title" data-i18n="priorities.title">Onde olhar primeiro</h2>
+          <p data-i18n="priorities.intro">Trechos com pelo menos 40 acidentes em 2024, ordenados pelo risco médio previsto pelo modelo treinado em 2023. A taxa observada é descritiva; use o ranking como ponto de partida para investigação, não como veredito.</p>
+        </div>
+
+        <article class="card">
+          <div class="table-toolbar">
+            <div class="field field-inline">
+              <label for="segment-uf" data-i18n="priorities.filter_label">Filtrar por estado</label>
+              <select id="segment-uf"></select>
+            </div>
+            <p id="segments-count" class="muted segments-count"></p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="segments-table">
+              <caption class="visually-hidden" data-i18n="priorities.table_caption">Trechos de rodovias federais com maior risco médio previsto em 2024</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="priorities.col_rank">#</th>
+                  <th scope="col" data-i18n="priorities.col_state">Estado</th>
+                  <th scope="col" data-i18n="priorities.col_highway">Rodovia</th>
+                  <th scope="col" class="num" data-i18n="priorities.col_accidents">Acidentes</th>
+                  <th scope="col" class="num" data-i18n="priorities.col_fatal">Fatais</th>
+                  <th scope="col" class="num" data-i18n="priorities.col_observed">Taxa observada</th>
+                  <th scope="col" class="num" data-i18n="priorities.col_predicted">Risco previsto</th>
+                  <th scope="col"><span class="visually-hidden" data-i18n="priorities.col_action">Ação</span></th>
+                </tr>
+              </thead>
+              <tbody id="segments-body"></tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <p id="segments-note" class="muted small" data-i18n="priorities.note">2024 · modelo treinado em 2023 · intervalo de confiança de 95% (Wilson) para a taxa observada. O risco previsto é a média das probabilidades do modelo para os acidentes do trecho.</p>
+            <button type="button" id="segments-toggle" class="btn btn-ghost" hidden></button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===================== PANORAMA ===================== -->
+      <section id="panorama" class="section" aria-labelledby="panorama-title">
+        <div class="section-heading">
+          <p class="kicker" data-i18n="panorama.kicker">03 · Panorama</p>
+          <h2 id="panorama-title" data-i18n="panorama.title">O que os dados mostram</h2>
+          <p data-i18n="panorama.intro">Taxas observadas de fatalidade em 2023–2024 (dados de treino e validação) e desempenho do modelo no ano de teste, 2025. As barras descrevem associações; não são efeitos causais.</p>
+        </div>
+
+        <div class="insight-grid">
+          <article class="card chart-card">
+            <h3 data-i18n="chart.tipo_pista.title">Tipo de pista</h3>
+            <p class="muted small" data-i18n="chart.tipo_pista.subtitle">Fatalidade observada por tipo de pista</p>
+            <div id="chart-tipo_pista" class="chart-bars" role="img"></div>
+          </article>
+          <article class="card chart-card">
+            <h3 data-i18n="chart.fase_dia.title">Fase do dia</h3>
+            <p class="muted small" data-i18n="chart.fase_dia.subtitle">Fatalidade observada por fase do dia</p>
+            <div id="chart-fase_dia" class="chart-bars" role="img"></div>
+          </article>
+          <article class="card chart-card">
+            <h3 data-i18n="chart.uso_solo.title">Uso do solo</h3>
+            <p class="muted small" data-i18n="chart.uso_solo.subtitle">Fatalidade observada em área urbana e rural</p>
+            <div id="chart-uso_solo" class="chart-bars" role="img"></div>
+          </article>
+          <article class="card chart-card">
+            <h3 data-i18n="chart.condicao_metereologica.title">Condição do tempo</h3>
+            <p class="muted small" data-i18n="chart.condicao_metereologica.subtitle">Fatalidade observada por condição meteorológica</p>
+            <div id="chart-condicao_metereologica" class="chart-bars" role="img"></div>
+          </article>
+        </div>
+
+        <div class="card test-card">
+          <div class="test-head">
+            <div>
+              <h3 data-i18n="panorama.test_title">Desempenho no teste (2025)</h3>
+              <p class="muted" id="metric-base" data-i18n="panorama.test_subtitle">Modelo treinado em 2023–2024 e avaliado uma única vez em 2025.</p>
+            </div>
+            <span class="pill" data-i18n="panorama.test_badge">Dados nunca vistos no treino</span>
+          </div>
+          <div class="metric-grid">
+            <div class="metric">
+              <span class="metric-label" data-i18n="metric.roc_auc">ROC-AUC</span>
+              <strong id="metric-roc">—</strong>
+              <span class="metric-note" data-i18n="metric.roc_note">Capacidade de ordenar risco</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label" data-i18n="metric.pr_auc">PR-AUC</span>
+              <strong id="metric-pr">—</strong>
+              <span class="metric-note" data-i18n="metric.pr_note">Precisão × recall com alvo raro</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label" data-i18n="metric.recall_top15">Recall no top 15%</span>
+              <strong id="metric-recall">—</strong>
+              <span class="metric-note" data-i18n="metric.recall_note">Fatais capturados ao revisar os 15% mais bem ranqueados</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label" data-i18n="metric.brier">Brier</span>
+              <strong id="metric-brier">—</strong>
+              <span class="metric-note" id="metric-brier-note" data-i18n="metric.brier_note">Erro médio das probabilidades (menor é melhor)</span>
+            </div>
+          </div>
+          <p class="muted small metric-footnote" id="metric-footnote"></p>
+        </div>
+      </section>
+
+      <!-- ===================== MODEL ===================== -->
+      <section id="modelo" class="section" aria-labelledby="model-title">
+        <div class="section-heading">
+          <p class="kicker" data-i18n="model.kicker">04 · Modelo e limites</p>
+          <h2 id="model-title" data-i18n="model.title">Como funciona e o que não promete</h2>
+          <p data-i18n="model.intro">Transparência sobre dados, features, validação temporal e uso responsável do resultado.</p>
+        </div>
+
+        <div class="model-grid">
+          <article class="card">
+            <h3 data-i18n="model.how.title">Da entrada à probabilidade</h3>
+            <ol class="steps">
+              <li data-i18n="model.how.step1">Onze características conhecidas antes do desfecho: estado, rodovia, mês, dia da semana, horário, fase do dia, tempo, tipo de pista, traçado, uso do solo e sentido.</li>
+              <li data-i18n="model.how.step2">Cada categoria vira indicadores binários (one-hot), sem usar causas, feridos ou qualquer campo pós-acidente.</li>
+              <li>
+                <span data-i18n="model.how.step3_a">Um XGBoost de</span>
+                <strong id="model-tree-count">400</strong>
+                <span data-i18n="model.how.step3_b">árvores (profundidade</span>
+                <strong id="model-depth">4</strong>,
+                <span data-i18n="model.how.step3_c">taxa de aprendizado</span>
+                <strong id="model-lr">0,03</strong><span data-i18n="model.how.step3_d">) estima a probabilidade.</span>
+              </li>
+              <li>
+                <span data-i18n="model.how.step4_a">O limiar de</span>
+                <strong id="model-threshold">12%</strong>
+                <span data-i18n="model.how.step4_b">foi escolhido na validação de 2024 para sinalizar cerca de 15% dos acidentes; quem fica acima dele entra na fila prioritária.</span>
+              </li>
+            </ol>
+            <p class="muted small" data-i18n="model.how.note">A explicação de cada resultado usa valores SHAP da árvore (contribuições em log-odds), não relações de causa.</p>
+          </article>
+
+          <article class="card">
+            <h3 data-i18n="model.excluded.title">O que o modelo nunca vê</h3>
+            <p data-i18n="model.excluded.intro">Campos que só existem depois do acidente ou descrevem seu desfecho são excluídos para evitar vazamento de informação:</p>
+            <ul id="excluded-list" class="chip-list chip-list-danger"></ul>
+            <p class="muted small" data-i18n="model.excluded.scope">Também ficam fora município, km, latitude, longitude, regional, delegacia e unidade operacional — detalhes que não generalizam bem entre anos e não estão no formulário.</p>
+            <h4 class="subhead" data-i18n="model.features_title">Variáveis usadas</h4>
+            <ul id="features-list" class="chip-list"></ul>
+          </article>
+
+          <article class="card">
+            <h3 data-i18n="model.validation.title">Validação temporal</h3>
+            <p data-i18n="model.validation.intro">Anos diferentes escondem mudanças de frota, fiscalização e registro. Por isso a avaliação é sempre para frente no tempo:</p>
+            <table class="data-table compact">
+              <caption class="visually-hidden" data-i18n="model.validation.caption">Divisão temporal dos dados</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="model.validation.col_stage">Etapa</th>
+                  <th scope="col" data-i18n="model.validation.col_years">Anos</th>
+                  <th scope="col" class="num" data-i18n="model.validation.col_rows">Acidentes</th>
+                  <th scope="col" class="num" data-i18n="model.validation.col_rate">Taxa fatal</th>
+                </tr>
+              </thead>
+              <tbody id="validation-body"></tbody>
+            </table>
+            <p class="muted small" data-i18n="model.validation.note">A escolha de features, hiperparâmetros, limiar, importância global e o painel de trechos usa somente 2023→2024. O teste de 2025 é pontuado uma única vez, depois do reajuste em 2023+2024.</p>
+          </article>
+
+          <article class="card">
+            <h3 data-i18n="model.importance.title">Importância global das características</h3>
+            <p class="muted small" data-i18n="model.importance.note">Contribuição média absoluta (TreeSHAP) em 2024, normalizada. Mostra o que o modelo mais usa, não o que causa mais mortes.</p>
+            <div id="importance-list" class="chart-bars chart-bars-compact" role="img"></div>
+          </article>
+
+          <article class="card">
+            <h3 data-i18n="model.limits.title">Limitações e uso responsável</h3>
+            <ul class="limits-list">
+              <li data-i18n="model.limits.item1">A probabilidade é condicional a um acidente já registrado. Não é chance de sofrer um acidente nem risco por veículo ou por quilômetro: não há dados de volume de tráfego.</li>
+              <li data-i18n="model.limits.item2">As associações não são causais. O modelo não diz que pista simples, amanhecer ou área rural causam mortes; elas apenas ajudam a ordenar casos.</li>
+              <li data-i18n="model.limits.item3">Os dados cobrem 2023–2025 e refletem a forma como a PRF registra ocorrências. Mudanças de frota, velocidade, fiscalização ou notificação podem degradar o desempenho.</li>
+              <li data-i18n="model.limits.item4">O sinal é modesto (ROC-AUC ≈ 0,71; 17,7% de precisão no limiar), como esperado sem variáveis de velocidade, volume ou comportamento. O resultado deve orientar investigação humana, não substituí-la.</li>
+              <li data-i18n="model.limits.item5">Não use para pontuar pessoas ou aplicar sanções automáticas. Use por trecho, condição e grupo de acidentes, com revisão e contexto local.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3 data-i18n="model.api.title">API e reprodutibilidade</h3>
+            <p data-i18n="model.api.intro">O mesmo modelo por trás desta página está disponível como API JSON, documentada em OpenAPI. O notebook, o script de treino, o snapshot dos dados e o container acompanham o projeto.</p>
+            <ul class="endpoint-list">
+              <li><code>GET /health</code><span data-i18n="model.api.health">estado do serviço e checksum do modelo</span></li>
+              <li><code>POST /predict</code><span data-i18n="model.api.predict">probabilidade, faixa e sinal de prioridade</span></li>
+              <li><code>POST /explain</code><span data-i18n="model.api.explain">resultado + fatores que mais pesaram</span></li>
+              <li><code>GET /ui/options</code> <span data-i18n="model.api.options">valores aceitos e exemplos</span></li>
+            </ul>
+            <div class="api-actions">
+              <a class="btn btn-primary" href="/docs" target="_blank" rel="noopener">
+                <span data-i18n="model.api.docs">Abrir documentação da API</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a class="btn btn-ghost" id="data-source-link" href="https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf" target="_blank" rel="noopener">
+                <span data-i18n="model.api.data">Dados abertos da PRF</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <p class="muted small" data-i18n="model.api.license">A PRF declara seus dados abertos livres para usar, reutilizar e redistribuir, sem restrição de licenças. O snapshot usado aqui está versionado com SHA-256 no diretório <code>data/</code>.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-brand">Rota Segura <span data-version>v0.1.0</span></p>
+        <p data-i18n="footer.course">Projeto de Machine Learning Zoomcamp (DataTalks.Club) · Capstone 2.</p>
+      </div>
+      <div class="footer-meta">
+        <p data-i18n="footer.data">Dados: Polícia Rodoviária Federal — Acidentes agrupados por ocorrência (BAT), 2023–2025. Projeto independente, sem vínculo com a PRF.</p>
+        <p data-i18n="footer.note">Ferramenta de apoio à decisão e demonstração técnica. Não substitui análise técnica, investigação de causas ou políticas públicas de segurança viária.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="live-region" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript">Rota Segura precisa de JavaScript para o simulador e os gráficos. A API continua disponível em <a href="/docs">/docs</a>.</div>
+  </noscript>
+
+  <script src="/static/i18n.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
